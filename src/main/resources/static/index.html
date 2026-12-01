@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZKATU AI-Advisor — Элективті пәндерді таңдау жүйесі</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="container nav-content">
+        <div class="brand">
+            <div class="logo-badge">БҚАТУ</div>
+            <div>
+                <h1 data-i18n="uniTitle">Жәңгір хан университеті</h1>
+                <span data-i18n="uniSubtitle">AI-негізінде элективті пәндерді таңдау платформасы • Орал</span>
+            </div>
+        </div>
+        <div class="nav-controls">
+            <select id="langSelect" class="nav-select" aria-label="Language">
+                <option value="kk">ҚАЗ</option>
+                <option value="ru">РУС</option>
+                <option value="en">ENG</option>
+            </select>
+            <button type="button" id="themeToggle" class="nav-btn" aria-label="Toggle Theme">🌓</button>
+            <div class="plan-counter" id="planCounterBox">
+                <span data-i18n="myPlan">Менің ЖОЖ:</span> <strong id="selectedCredits">0</strong> / 25
+            </div>
+            <div id="authArea" class="auth-area">
+                <button type="button" id="openLoginBtn" class="btn-gold" data-i18n="loginBtn">Кіру / Login</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Login Modal -->
+<div id="loginModal" class="modal hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 data-i18n="loginTitle">Жүйеге кіру</h3>
+            <button type="button" id="closeLoginBtn" class="close-btn">✕</button>
+        </div>
+        <form id="loginForm">
+            <label for="loginUsername" data-i18n="usernameLabel">Логин:</label>
+            <input type="text" id="loginUsername" placeholder="student1 / student2 / admin" required>
+            <label for="loginPassword" data-i18n="passwordLabel">Құпия сөз:</label>
+            <input type="password" id="loginPassword" placeholder="Student123! / Admin123!" required>
+            <div id="loginError" class="error-banner hidden"></div>
+            <button type="submit" class="btn-primary" data-i18n="submitLogin">Кіру</button>
+        </form>
+        <p class="hint-text">Demo: <code>student1</code> / <code>Student123!</code> | <code>admin</code> / <code>Admin123!</code></p>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<nav class="subnav container">
+    <button type="button" class="tab-btn active" data-tab="catalogTab" data-i18n="tabCatalog">📚 Каталог & ЖИ</button>
+    <button type="button" class="tab-btn" data-tab="compareTab" data-i18n="tabCompare">⚖️ Салыстыру (<span id="compareCount">0</span>/3)</button>
+    <button type="button" class="tab-btn student-only hidden" data-tab="favoritesTab" data-i18n="tabFavorites">⭐ Таңдаулылар</button>
+    <button type="button" class="tab-btn student-only hidden" data-tab="historyTab" data-i18n="tabHistory">🕒 ЖИ Тарихы</button>
+    <button type="button" class="tab-btn admin-only hidden" data-tab="adminTab" data-i18n="tabAdmin">🛠 Админ CRUD</button>
+</nav>
+
+<main class="container">
+    <!-- TAB 1: Catalog & AI -->
+    <div id="catalogTab" class="tab-panel active">
+        <div class="main-grid">
+            <aside class="sidebar">
+                <section class="card">
+                    <h2 data-i18n="aiPanelTitle">✨ ЖИ Жеке іріктеу</h2>
+                    <p class="subtitle" data-i18n="aiPanelSub">Салмақты модель: Институт 30% • Қызығушылық 40% • Мансап 20% • Пререквизит 10%</p>
+
+                    <form id="aiRecommendForm">
+                        <label for="institute" data-i18n="instLabel">Институт:</label>
+                        <select id="institute">
+                            <option value="" data-i18n="allInst">Барлық институттар</option>
+                            <option value="Ақпараттық технологиялар институты">Ақпараттық технологиялар институты</option>
+                            <option value="Политехникалық институт">Политехникалық институт</option>
+                            <option value="Агротехнологиялық институт">Агротехнологиялық институт</option>
+                            <option value="Экономика және бизнес институты">Экономика және бизнес институты</option>
+                            <option value="Ветеринарлық медицина және мал шаруашылығы институты">Ветеринарлық медицина және мал шаруашылығы институты</option>
+                        </select>
+
+                        <label data-i18n="interestsLabel">Қызығушылық бағыттары:</label>
+                        <div class="tags-selector" id="interestTags">
+                            <button type="button" class="tag-btn" data-tag="ai">AI / ML</button>
+                            <button type="button" class="tag-btn" data-tag="programming">Programming</button>
+                            <button type="button" class="tag-btn" data-tag="data">Data Analytics</button>
+                            <button type="button" class="tag-btn" data-tag="cloud">Cloud / DevOps</button>
+                            <button type="button" class="tag-btn" data-tag="iot">IoT / Robotics</button>
+                            <button type="button" class="tag-btn" data-tag="agro">Digital Agro</button>
+                            <button type="button" class="tag-btn" data-tag="energy">Green Energy</button>
+                            <button type="button" class="tag-btn" data-tag="business">Startup / Business</button>
+                            <button type="button" class="tag-btn" data-tag="security">Cybersecurity</button>
+                        </div>
+
+                        <label for="careerGoal" data-i18n="goalLabel">Болашақ мамандық / Мансап:</label>
+                        <input type="text" id="careerGoal" placeholder="Data Scientist, Engineer, Founder...">
+
+                        <button type="submit" class="btn-primary" data-i18n="getRecBtn">ЖИ ұсыныстарын алу</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <h2 data-i18n="chatTitle">🤖 AI Академиялық кеңесші</h2>
+                    <div class="chat-box" id="chatBox"></div>
+                    <form id="chatForm" class="chat-input-row">
+                        <input type="text" id="chatInput" placeholder="..." required>
+                        <button type="submit" class="btn-secondary" data-i18n="sendBtn">Жіберу</button>
+                    </form>
+                </section>
+            </aside>
+
+            <section class="content-area">
+                <div class="catalog-header">
+                    <div>
+                        <h2 id="catalogTitle" data-i18n="catalogTitle">Элективті пәндер каталогы</h2>
+                        <p id="catalogSubtitle" data-i18n="catalogSub">БҚАТУ білім беру бағдарламалары</p>
+                    </div>
+                    <button type="button" id="resetBtn" class="btn-outline" data-i18n="resetBtn">Барлығын көрсету</button>
+                </div>
+
+                <div id="globalAlert" class="error-banner hidden"></div>
+                <div class="courses-grid" id="coursesGrid"></div>
+
+                <section class="card iup-section">
+                    <div class="iup-header">
+                        <h3 data-i18n="iupTitle">📋 Таңдалған пәндер (Жеке оқу жоспары — макс. 25 кредит)</h3>
+                        <button type="button" id="exportPdfBtn" class="btn-gold" data-i18n="downloadPdfBtn">📄 PDF Жүктеу (Unicode)</button>
+                    </div>
+                    <ul id="selectedList" class="selected-list"></ul>
+                </section>
+            </section>
+        </div>
+    </div>
+
+    <!-- TAB 2: Compare Courses -->
+    <div id="compareTab" class="tab-panel hidden">
+        <section class="card">
+            <div class="catalog-header">
+                <h2 data-i18n="compareHeader">⚖️ Элективті пәндерді салыстыру</h2>
+                <button type="button" id="clearCompareBtn" class="btn-outline" data-i18n="clearBtn">Тазалау</button>
+            </div>
+            <div id="compareContainer" class="table-responsive"></div>
+        </section>
+    </div>
+
+    <!-- TAB 3: Student Favorites -->
+    <div id="favoritesTab" class="tab-panel hidden">
+        <section class="card">
+            <h2 data-i18n="favHeader">⭐ Таңдаулы пәндер (PostgreSQL-де сақталған)</h2>
+            <div id="favoritesGrid" class="courses-grid"></div>
+        </section>
+    </div>
+
+    <!-- TAB 4: Student Recommendation History -->
+    <div id="historyTab" class="tab-panel hidden">
+        <section class="card">
+            <h2 data-i18n="histHeader">🕒 ЖИ сұраныстар тарихы</h2>
+            <div id="historyContainer" class="table-responsive"></div>
+        </section>
+    </div>
+
+    <!-- TAB 5: Admin CRUD -->
+    <div id="adminTab" class="tab-panel hidden">
+        <section class="card">
+            <h2 data-i18n="adminHeader">🛠 Пәндерді басқару (Admin CRUD)</h2>
+            <form id="adminCourseForm" class="admin-grid">
+                <input type="hidden" id="editCourseId">
+                <input type="text" id="admCode" placeholder="Код (мысалы: IT-3499)" required>
+                <input type="number" id="admCredits" placeholder="Кредит (1-15)" min="1" max="15" value="5" required>
+                <input type="text" id="admSemester" placeholder="Семестр (5-семестр)" required>
+                <input type="text" id="admPrereq" placeholder="Пререквизит коды (міндетті емес)">
+                <input type="text" id="admTitleKk" placeholder="Атауы (Қазақша)" required>
+                <input type="text" id="admTitleRu" placeholder="Название (Русский)" required>
+                <input type="text" id="admTitleEn" placeholder="Title (English)" required>
+                <input type="text" id="admInstitute" placeholder="Институт" required>
+                <input type="text" id="admCareer" placeholder="Мансаптық нәтиже" required>
+                <input type="text" id="admTags" placeholder="Тегтер (ai,programming,data)" required>
+                <input type="text" id="admDescKk" placeholder="Сипаттама (Қазақша)" required>
+                <input type="text" id="admDescRu" placeholder="Описание (Русский)" required>
+                <input type="text" id="admDescEn" placeholder="Description (English)" required>
+                <div class="admin-actions">
+                    <button type="submit" class="btn-primary" data-i18n="saveCourseBtn">Сақтау</button>
+                    <button type="button" id="cancelEditBtn" class="btn-outline" data-i18n="cancelBtn">Бас тарту</button>
+                </div>
+            </form>
+            <div id="adminTableContainer" class="table-responsive" style="margin-top: 20px;"></div>
+        </section>
+    </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: zkatu_electives_db
+    environment:
+      POSTGRES_DB: zkatu_electives
+      POSTGRES_USER: zkatu_user
+      POSTGRES_PASSWORD: zkatu_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - zkatu_pgdata:/var/lib/postgresql/data
+
+volumes:
+  zkatu_pgdata:
